@@ -1,0 +1,29 @@
+name: Seeker preflight
+description: Checks an Android app before you submit it to the Solana dApp Store. Unofficial community tool.
+author: solanachetis
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  apk:
+    description: Release APK to check
+  privacy:
+    description: Privacy policy page (https URL)
+  terms:
+    description: Terms of use page (https URL)
+  project:
+    description: Source folder to scan for exposed secrets
+  strict:
+    description: Fail on warnings too (true or false)
+    default: "false"
+  timeout:
+    description: Limit for each page, in milliseconds
+    default: "10000"
+outputs:
+  status:
+    description: pass, warn or fail. Empty if the check could not run.
+  report:
+    description: Full report as JSON (same as --json). Its values come from the APK, so treat them as untrusted.
+runs:
+  using: node24
+  main: dist/action.js

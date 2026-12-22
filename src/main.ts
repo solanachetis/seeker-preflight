@@ -89,11 +89,14 @@ function parse(args: string[]) {
   }
 }
 
-async function toOptions(values: ReturnType<typeof parse>): Promise<PreflightOptions | null> {
+type Targets = Partial<Record<"apk" | "project" | "privacy" | "terms" | "timeout", string | undefined>>;
+
+/** Null when there is nothing to check. */
+export async function toOptions(values: Targets): Promise<PreflightOptions | null> {
   const { apk, project, privacy, terms } = values;
   const timeoutMs = Number(values.timeout ?? 10_000);
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 600_000) {
-    throw new UsageError("--timeout must be a whole number of milliseconds between 1 and 600000.");
+    throw new UsageError("timeout must be a whole number of milliseconds between 1 and 600000.");
   }
   if ([apk, project, privacy, terms].every((target) => target === undefined)) return null;
   if (apk !== undefined && !(await stat(apk).catch(() => null))?.isFile()) {
@@ -105,7 +108,7 @@ async function toOptions(values: ReturnType<typeof parse>): Promise<PreflightOpt
   return { apk, project, privacy, terms, timeoutMs };
 }
 
-function readVersion(): string {
+export function readVersion(): string {
   const text = readFileSync(new URL("../package.json", import.meta.url), "utf8");
   return (JSON.parse(text) as { version: string }).version;
 }

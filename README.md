@@ -68,22 +68,44 @@ Everything runs on your machine. The only network requests go to the pages you p
 ```yaml
 name: dApp Store preflight
 on: [push]
+permissions:
+  contents: read
 jobs:
   preflight:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
       # Build and sign your release APK here.
-      - run: >
-          npx github:solanachetis/seeker-preflight app/build/outputs/apk/release/app-release.apk
-          --privacy https://example.com/privacy
-          --terms https://example.com/terms
-          --project .
-          --strict
+      - uses: solanachetis/seeker-preflight@v1
+        with:
+          apk: app/build/outputs/apk/release/app-release.apk
+          privacy: https://example.com/privacy
+          terms: https://example.com/terms
+          project: .
+          strict: true
 ```
+
+Problems appear as annotations, and the run page shows a summary table. The step fails if a check
+fails, or on warnings too with `strict: true`. The action is tested on Linux and Windows runners.
+
+| Input | Effect |
+| --- | --- |
+| `apk` | Release APK to check |
+| `privacy` | Privacy policy page |
+| `terms` | Terms of use page |
+| `project` | Source folder to scan for exposed secrets |
+| `strict` | Fail on warnings too (default `false`) |
+| `timeout` | Limit for each page in milliseconds (default `10000`) |
+
+Set at least one of the first four.
+
+| Output | Value |
+| --- | --- |
+| `status` | `pass`, `warn` or `fail` |
+| `report` | The full JSON report, for example `fromJSON(steps.preflight.outputs.report).metadata.versionName` |
+
+The report holds text read from the APK. If you use it in a `run` script, pass it through `env`
+instead of writing `${{ }}` inside the script.
 
 ## Development
 
@@ -93,5 +115,7 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+Commit the `dist` folder with your change: GitHub runs the action from it.
 
 MIT licence.
