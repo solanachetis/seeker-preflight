@@ -76,7 +76,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Build and sign your release APK here.
-      - uses: solanachetis/seeker-preflight@v1
+      - id: preflight
+        uses: solanachetis/seeker-preflight@v1
         with:
           apk: app/build/outputs/apk/release/app-release.apk
           privacy: https://example.com/privacy
